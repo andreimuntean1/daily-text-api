@@ -1,4 +1,4 @@
-FROM debian:bullseye as builder
+FROM debian:trixie as builder
 
 ARG NODE_VERSION=18.14.0
 
@@ -22,7 +22,7 @@ ENV NODE_ENV production
 COPY . .
 
 RUN npm install && npm run build
-FROM debian:bullseye
+FROM debian:trixie
 
 LABEL fly_launch_runtime="nodejs"
 
