@@ -7,6 +7,7 @@ const app: Express = express();
 const port = process.env.PORT || 3000; 
 
 async function getLanguage(lang: string = "en") {
+  if (!/^[\w-]+$/.test(lang)) return undefined;
   const url = `https://wol.jw.org/${lang}/wol/li/r34/lp-m`;
   const data = await axios(url).then((res) => res.data);
 
@@ -19,7 +20,7 @@ async function getLanguage(lang: string = "en") {
 app.get('/', async (req: Request, res: Response) => {
   const date = req.query.date ? moment(new Date(req.query.date as string)).format("YYYYMMDD") : moment().format("YYYYMMDD");
   const lang = await getLanguage(req.query.lang as string);
-  if (!lang) res.status(400).send("The language you requested does not exist. Please try again using a supported language.");
+  if (!lang) return res.status(400).send("The language you requested does not exist. Please try again using a supported language.");
   const url = `https://www.jw.org/finder?srcid=jwlshare&wtlocale=${lang}&alias=daily-text&date=${date}`;
   const rawData = await axios(url).then((res) => res.data);
 
@@ -35,4 +36,7 @@ app.get('/', async (req: Request, res: Response) => {
   res.send(JSON.stringify({ verse, text, comentary, comentarySource, url }));
 });
 
-app.listen(port, () => console.log(`The API is up on port ${port} and running 🚀`));
+// Vercel imports the app and handles requests itself
+if (!process.env.VERCEL) app.listen(port, () => console.log(`The API is up on port ${port} and running 🚀`));
+
+export default app;
